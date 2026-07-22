@@ -44,14 +44,3 @@ Para iniciar o servidor de desenvolvimento na porta padrão (`3000`):
 npm run dev
 ```
 Acesse `http://localhost:3000` no seu navegador.
-
-### 5. Executando em Produção (Build e PM2)
-Para compilar a aplicação otimizada para produção:
-```bash
-# Definir limite de memória se necessário (ex: em VPS com pouca RAM)
-NODE_OPTIONS="--max-old-space-size=1024" npm run build
-
-# Iniciar ou reiniciar o serviço usando PM2
-pm2 start npm --name "frete-box" -- run start --update-env
-pm2 save
-```
