@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Papel {
+  ADMIN
+  OPERADOR
+}
+
+model User {
+  id         String      @id @default(cuid())
+  nome       String
+  email      String      @unique
+  senhaHash  String
+  papel      Papel
+
+  simulacoes Simulacao[]
+
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Transportadora {
+  id            String                @id @default(cuid())
+  nome          String                @unique
+  prazoBaseDias Int
+  ativa         Boolean               @default(true)
+
+  regra         RegraFrete?
+  resultados    ResultadoSimulacao[]
+
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+}
+
+model RegraFrete {
+  id                String         @id @default(cuid())
+  transportadoraId  String         @unique
+  transportadora    Transportadora @relation(fields: [transportadoraId], references: [id], onDelete: Cascade)
+
+  taxaFixa          Float
+  valorPorKg        Float
+  custoPorKm        Float
+  percentualSeguro  Float
+  limiteFreteGratis Float?
+
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model Simulacao {
+  id              String                @id @default(cuid())
+  usuarioId       String
+  usuario         User                  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  cepDestino      String
+  peso            Float
+  valorMercadoria Float
+
+  resultados      ResultadoSimulacao[]
+
+  createdAt       DateTime              @default(now())
+
+  @@index([usuarioId])
+}
+
+model ResultadoSimulacao {
+  id               String         @id @default(cuid())
+  simulacaoId      String
+  simulacao        Simulacao      @relation(fields: [simulacaoId], references: [id], onDelete: Cascade)
+
+  transportadoraId String
+  transportadora   Transportadora @relation(fields: [transportadoraId], references: [id])
+
+  valorFrete       Float
+  prazoDias        Int
+
+  @@index([simulacaoId])
+  @@index([transportadoraId])
+}
