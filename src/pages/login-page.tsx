@@ -22,8 +22,8 @@ export default function LoginPage({
   onError,
   onSuccess,
 }: LoginPageProps) {
-  const [email, setEmail] = useState("admin@fretebox.com");
-  const [senha, setSenha] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -53,7 +53,7 @@ export default function LoginPage({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black placeholder-slate-400 focus:border-red-500 focus:ring-red-500"
-                placeholder="admin@fretebox.com"
+                placeholder="email@exemplo.com"
                 required
             />
             <label className="mb-2 mt-3 block text-sm font-medium text-red-900">
@@ -62,6 +62,7 @@ export default function LoginPage({
             <input
                 type="password"
                 value={senha}
+                placeholder="**********"
                 onChange={(event) => setSenha(event.target.value)}
                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black focus:border-red-500 focus:ring-red-500"
                 required

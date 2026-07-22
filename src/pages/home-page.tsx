@@ -254,7 +254,7 @@ export default function HomePage() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
         <header className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white/90 p-5 shadow-sm">
           <div>
-            <h1 className="text-2xl font-semibold">FreteBox</h1>
+            <h1 className="text-2xl text-red-800 font-semibold">FreteBox</h1>
             <p className="text-sm text-stone-600">
               Gestão de transportadoras e simulação de fretes.
             </p>
@@ -359,6 +359,7 @@ export default function HomePage() {
               <h2 className="text-xl font-semibold text-red-700">Cadastro de regras</h2>
               <form onSubmit={salvarRegra} className="mt-4 grid gap-3">
                 <select
+                  className="w-full rounded-md border border-slate-300 px-3 py-3 text-sm text-black"
                   value={formRegra.transportadoraId}
                   onChange={(e) =>
                     setFormRegra({
@@ -368,6 +369,7 @@ export default function HomePage() {
                   }
                   required
                 >
+                  
                   <option value="">Selecione a transportadora</option>
                   {transportadoras.map((transportadora) => (
                     <option key={transportadora.id} value={transportadora.id}>
@@ -616,7 +618,7 @@ export default function HomePage() {
 
             <section className="rounded-2xl border border-gray-200 p-6 text-black">
               <h2 className="text-xl font-semibold">Histórico</h2>
-              <div className="mt-4 space-y-2">
+              <div className="mt-4 space-y-2 overflow-auto max-h-100">
                 {historico.map((item) => (
                   <div
                     key={item.id}

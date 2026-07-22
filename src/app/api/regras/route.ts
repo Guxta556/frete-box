@@ -17,9 +17,19 @@ export async function POST(req: NextRequest) {
   try {
     await requireAdmin();
     const body = regraFreteCreateSchema.parse(await req.json());
-    const regra = await prisma.regraFrete.create({
-      data: {
+    const regra = await prisma.regraFrete.upsert({
+      where: {
         transportadoraId: body.transportadoraId,
+      },
+      create: {
+        transportadoraId: body.transportadoraId,
+        taxaFixa: body.taxaFixa,
+        valorPorKg: body.valorPorKg,
+        custoPorKm: body.custoPorKm,
+        percentualSeguro: body.percentualSeguro,
+        limiteFreteGratis: body.limiteFreteGratis ?? null,
+      },
+      update: {
         taxaFixa: body.taxaFixa,
         valorPorKg: body.valorPorKg,
         custoPorKm: body.custoPorKm,
