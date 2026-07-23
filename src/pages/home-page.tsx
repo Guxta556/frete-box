@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { distanciaKmEntreCeps, normalizarCep } from "@/lib/frete";
+import { normalizarCep } from "@/lib/frete";
 import LoginPage from "@/pages/login-page";
 import FrontController, {
   type Papel,
@@ -179,8 +179,6 @@ export default function HomePage() {
       const cepDestino = normalizarCep(simulacao.cepDestino);
       const peso = Number(simulacao.peso);
       const valorMercadoria = Number(simulacao.valorMercadoria);
-      const distanciaEstimada = distanciaKmEntreCeps(cepOrigem, cepDestino);
-      setDistanciaKm(distanciaEstimada);
       const data = await FrontController.simularFrete({
         cepOrigem,
         cepDestino,
@@ -188,7 +186,7 @@ export default function HomePage() {
         valorMercadoria,
       });
       setResultados(data.resultados || []);
-      setDistanciaKm(data.distanciaKm ?? distanciaEstimada);
+      setDistanciaKm(data.distanciaKm ?? null);
       setSuccess("Simulação concluída");
       await carregarDados();
     } catch (err) {

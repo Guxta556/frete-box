@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
     const body = simulacaoCreateSchema.parse(await req.json());
     const cepOrigem = normalizarCep(body.cepOrigem);
     const cepDestino = normalizarCep(body.cepDestino);
-    const distanciaKm = distanciaKmEntreCeps(cepOrigem, cepDestino);
+    const distanciaKm = await distanciaKmEntreCeps(cepOrigem, cepDestino);
 
     const transportadoras = await prisma.transportadora.findMany({
       where: { ativa: true },
