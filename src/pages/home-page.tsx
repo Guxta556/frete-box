@@ -60,6 +60,7 @@ export default function HomePage() {
   const [distanciaKm, setDistanciaKm] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [carregandoSimulacao, setCarregandoSimulacao] = useState(false);
 
   const carregarDados = useCallback(async () => {
     try {
@@ -173,6 +174,7 @@ export default function HomePage() {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    setCarregandoSimulacao(true);
 
     try {
       const cepOrigem = normalizarCep(simulacao.cepOrigem);
@@ -191,34 +193,36 @@ export default function HomePage() {
       await carregarDados();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro na simulação");
+    } finally {
+      setCarregandoSimulacao(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-stone-100 p-6 text-slate-800">
+    <div className="min-h-screen bg-stone-100 p-6 text-stone-800 antialiased">
       {/* Modal de Alerta (Erro ou Sucesso) */}
       {(error || success) && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs transition-opacity"
           onClick={() => {
             setError(null);
             setSuccess(null);
           }}
         >
           <div 
-            className={`w-full max-w-md rounded-2xl border p-6 shadow-xl transition-all ${
+            className={`w-full max-w-md rounded-2xl border p-6 shadow-2xl transition-all ${
               error 
-                ? "border-red-400/40 bg-red-950/90 text-red-200" 
-                : "border-emerald-400/40 bg-emerald-950/90 text-emerald-200"
+                ? "border-red-200 bg-red-900 text-red-50" 
+                : "border-emerald-200 bg-emerald-900 text-emerald-50"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-lg font-semibold">
+                <h3 className="text-base font-semibold tracking-wide">
                   {error ? "Atenção" : "Sucesso"}
                 </h3>
-                <p className="mt-2 text-sm">
+                <p className="mt-1 text-sm opacity-90">
                   {error || success}
                 </p>
               </div>
@@ -227,7 +231,7 @@ export default function HomePage() {
                   setError(null);
                   setSuccess(null);
                 }}
-                className="rounded-lg p-1 text-current transition hover:bg-white/10"
+                className="rounded-lg p-1.5 text-current transition hover:bg-black/10"
               >
                 ✕
               </button>
@@ -238,7 +242,7 @@ export default function HomePage() {
                   setError(null);
                   setSuccess(null);
                 }}
-                className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition ${
+                className={`rounded-lg px-4 py-2 text-sm font-medium text-white shadow-xs transition ${
                   error ? "bg-red-700 hover:bg-red-800" : "bg-emerald-700 hover:bg-emerald-800"
                 }`}
               >
@@ -250,24 +254,27 @@ export default function HomePage() {
       )}
 
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        <header className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white/90 p-5 shadow-sm">
+        <header className="flex items-center justify-between rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs">
           <div>
-            <h1 className="text-2xl text-red-800 font-semibold">FreteBox</h1>
-            <p className="text-sm text-stone-600">
-              Gestão de transportadoras e simulação de fretes.
+            <h1 className="text-2xl font-bold tracking-tight text-red-700">FreteBox</h1>
+            <p className="text-sm text-stone-500">
+              Gestão inteligente de transportadoras e simulação de fretes.
             </p>
           </div>
           {usuario ? (
             <div className="flex items-center gap-3">
-              <span className="rounded-full bg-red-700 px-3 py-1 text-sm font-medium text-white">
+              <span className="rounded-full bg-red-50 px-3.5 py-1 text-xs font-semibold tracking-wide text-red-700 border border-red-200/60">
                 {usuario.nome} · {usuario.papel}
               </span>
-              <button onClick={logout} className="rounded-md px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50">
+              <button 
+                onClick={logout} 
+                className="rounded-lg px-3.5 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 hover:text-red-700"
+              >
                 Sair
               </button>
             </div>
           ) : (
-            <div className="text-sm text-stone-600">
+            <div className="text-sm font-medium text-stone-500">
               Faça login para acessar o painel
             </div>
           )}
@@ -283,17 +290,17 @@ export default function HomePage() {
 
         {usuario?.papel === "ADMIN" ? (
           <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-            <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-red-700">
+            <section className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs">
+              <h2 className="text-lg font-semibold text-stone-900">
                 Cadastro de transportadoras
               </h2>
               <form
                 onSubmit={salvarTransportadora}
-                className="mt-4 grid gap-3 md:grid-cols-2 text-black"
+                className="mt-4 grid gap-4 md:grid-cols-2"
               >
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
-                  placeholder="Nome"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
+                  placeholder="Nome da transportadora"
                   value={formTransportadora.nome}
                   onChange={(e) =>
                     setFormTransportadora({
@@ -304,7 +311,7 @@ export default function HomePage() {
                   required
                 />
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   type="text"
                   placeholder="Prazo base (dias)"
                   value={formTransportadora.prazoBaseDias ?? ""}
@@ -316,9 +323,10 @@ export default function HomePage() {
                   }
                   required
                 />
-                <label className="flex items-center gap-2 text-sm text-slate-400">
+                <label className="flex items-center gap-2.5 text-sm font-medium text-stone-600 md:col-span-2 select-none cursor-pointer">
                   <input
                     type="checkbox"
+                    className="h-4 w-4 rounded border-stone-300 text-red-700 focus:ring-red-700"
                     checked={formTransportadora.ativa}
                     onChange={(e) =>
                       setFormTransportadora({
@@ -327,37 +335,39 @@ export default function HomePage() {
                       })
                     }
                   />
-                  Ativa
+                  Transportadora ativa no sistema
                 </label>
-                <button className="rounded-lg bg-red-700 px-3 py-2 font-medium text-white transition hover:bg-red-800">
+                <button className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-red-800 md:col-span-2">
                   Salvar transportadora
                 </button>
               </form>
-              <div className="mt-6 space-y-2">
+              <div className="mt-6 space-y-2.5">
                 {transportadoras.map((transportadora) => (
                   <div
                     key={transportadora.id}
-                    className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-stone-700"
+                    className="flex items-center justify-between rounded-xl border border-stone-200/60 bg-stone-50/50 p-3.5 transition hover:bg-stone-50"
                   >
-                    <div className="flex items-center justify-between">
-                      <strong>{transportadora.nome}</strong>
-                      <span className="text-sm text-slate-400">
-                        {transportadora.ativa ? "Ativa" : "Inativa"}
-                      </span>
+                    <div>
+                      <strong className="text-sm font-semibold text-stone-800">{transportadora.nome}</strong>
+                      <p className="text-xs text-stone-500 mt-0.5">
+                        Prazo base: {transportadora.prazoBaseDias ?? 1} dia(s)
+                      </p>
                     </div>
-                    <p className="text-sm text-stone-500">
-                      Prazo base: {transportadora.prazoBaseDias ?? 1} dia(s)
-                    </p>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                      transportadora.ativa ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60" : "bg-stone-200 text-stone-600"
+                    }`}>
+                      {transportadora.ativa ? "Ativa" : "Inativa"}
+                    </span>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section className="rounded-2xl border border-stone-200 bg-white p-6 text-stone-800 shadow-sm">
-              <h2 className="text-xl font-semibold text-red-700">Cadastro de regras</h2>
-              <form onSubmit={salvarRegra} className="mt-4 grid gap-3">
+            <section className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs">
+              <h2 className="text-lg font-semibold text-stone-900">Cadastro de regras</h2>
+              <form onSubmit={salvarRegra} className="mt-4 grid gap-3.5">
                 <select
-                  className="w-full rounded-md border border-slate-300 px-3 py-3 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-3 text-sm text-stone-800 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   value={formRegra.transportadoraId}
                   onChange={(e) =>
                     setFormRegra({
@@ -367,7 +377,6 @@ export default function HomePage() {
                   }
                   required
                 >
-                  
                   <option value="">Selecione a transportadora</option>
                   {transportadoras.map((transportadora) => (
                     <option key={transportadora.id} value={transportadora.id}>
@@ -376,7 +385,7 @@ export default function HomePage() {
                   ))}
                 </select>
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   type="number"
                   step="0.01"
                   placeholder="Taxa fixa (ex: 15.00)"
@@ -387,7 +396,7 @@ export default function HomePage() {
                   required
                 />
                 <input
-                className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   type="number"
                   step="0.01"
                   placeholder="Valor por kg (ex: 5.50)"
@@ -398,7 +407,7 @@ export default function HomePage() {
                   required
                 />
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   type="number"
                   step="0.01"
                   placeholder="Custo por km (ex: 0.50)"
@@ -409,7 +418,7 @@ export default function HomePage() {
                   required
                 />
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   type="number"
                   step="0.01"
                   placeholder="Percentual de seguro (ex: 0.02 = 2%)"
@@ -423,10 +432,10 @@ export default function HomePage() {
                   required
                 />
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   type="number"
                   step="0.01"
-                  placeholder="Limite frete grátis (valor mínimo de compra, deixe vazio para desabilitar)"
+                  placeholder="Limite frete grátis (opcional)"
                   value={formRegra.limiteFreteGratis}
                   onChange={(e) =>
                     setFormRegra({
@@ -435,9 +444,11 @@ export default function HomePage() {
                     })
                   }
                 />
-                <button className="rounded-lg bg-red-700 px-3 py-2 font-medium text-white transition hover:bg-red-800">Salvar regra</button>
+                <button className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-red-800">
+                  Salvar regra
+                </button>
               </form>
-              <div className="mt-6 space-y-2">
+              <div className="mt-6 space-y-2.5">
                 {regras.map((regra) => {
                   const transportadora = transportadoras.find(
                     (item) => item.id === regra.transportadoraId,
@@ -445,12 +456,12 @@ export default function HomePage() {
                   return (
                     <div
                       key={regra.id}
-                      className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700"
+                      className="rounded-xl border border-stone-200/60 bg-stone-50/50 p-3.5 text-sm text-stone-700"
                     >
-                      <p className="font-semibold">
+                      <p className="font-semibold text-stone-800">
                         {transportadora?.nome ?? "Transportadora"}
                       </p>
-                      <p className="text-stone-500">
+                      <p className="text-xs text-stone-500 mt-1">
                         Taxa fixa: {formatarMoeda(regra.taxaFixa)} · Por kg: {formatarMoeda(regra.valorPorKg)} · Seguro: {formatarPercentual(regra.percentualSeguro)}
                       </p>
                     </div>
@@ -462,16 +473,13 @@ export default function HomePage() {
         ) : null}
 
         {usuario?.papel === "ADMIN" ? (
-          <section className="rounded-2xl border border-gray-200 p-6 text-black">
-            <h2 className="text-xl font-semibold text-red-700">Gestão de usuários</h2>
-            <form
-              onSubmit={salvarUsuario}
-              className="mt-4 grid gap-3"
-            >
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <section className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs">
+            <h2 className="text-lg font-semibold text-stone-900">Gestão de usuários</h2>
+            <form onSubmit={salvarUsuario} className="mt-4 grid gap-4">
+              <div className="grid gap-3.5 md:grid-cols-2">
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
-                  placeholder="Nome"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
+                  placeholder="Nome completo"
                   value={formUsuario.nome}
                   onChange={(e) =>
                     setFormUsuario({ ...formUsuario, nome: e.target.value })
@@ -479,8 +487,9 @@ export default function HomePage() {
                   required
                 />
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
-                  placeholder="E-mail"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
+                  type="email"
+                  placeholder="E-mail de acesso"
                   value={formUsuario.email}
                   onChange={(e) =>
                     setFormUsuario({ ...formUsuario, email: e.target.value })
@@ -488,7 +497,7 @@ export default function HomePage() {
                   required
                 />
                 <input
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   type="password"
                   placeholder="Senha"
                   value={formUsuario.senha}
@@ -498,7 +507,7 @@ export default function HomePage() {
                   required
                 />
                 <select
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-black"
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
                   value={formUsuario.papel}
                   onChange={(e) =>
                     setFormUsuario({
@@ -511,17 +520,19 @@ export default function HomePage() {
                   <option value="OPERADOR">OPERADOR</option>
                 </select>
               </div>
-              <button className="rounded-lg bg-red-700 px-3 py-2 font-medium text-white transition hover:bg-red-800">Criar usuário</button>
+              <button className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-red-800 w-fit">
+                Criar usuário
+              </button>
             </form>
-            <div className="mt-6 grid gap-2">
+            <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {usuarios.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-gray-300 p-3"
+                  className="rounded-xl border border-stone-200/60 bg-stone-50/50 p-3.5"
                 >
-                  <p className="font-semibold">{item.nome}</p>
-                  <p className="text-sm text-slate-400">
-                    {item.email} · {item.papel}
+                  <p className="font-semibold text-stone-800 text-sm">{item.nome}</p>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    {item.email} · <span className="font-medium text-stone-700">{item.papel}</span>
                   </p>
                 </div>
               ))}
@@ -531,115 +542,131 @@ export default function HomePage() {
 
         {usuario?.papel === "OPERADOR" || usuario?.papel === "ADMIN" ? (
           <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
-            <section className="rounded-2xl border border-gray-200 p-6 text-black">
-              <h2 className="text-xl font-semibold">Simulação de frete</h2>
-              <form onSubmit={simularFrete} className="mt-4 grid gap-3">
-                <input
-                  className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm text-stone-700"
-                  placeholder="CEP de origem (00000-000)"
-                  value={simulacao.cepOrigem}
-                  onChange={(e) =>
-                    setSimulacao({ ...simulacao, cepOrigem: e.target.value })
-                  }
-                  required
-                />
-                <input
-                  className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm text-stone-700"
-                  placeholder="CEP de destino (00000-000)"
-                  value={simulacao.cepDestino}
-                  onChange={(e) =>
-                    setSimulacao({ ...simulacao, cepDestino: e.target.value })
-                  }
-                  required
-                />
-                <input
-                  className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm text-stone-700"
-                  type="number"
-                  step="0.01"
-                  placeholder="Peso (kg)"
-                  value={simulacao.peso}
-                  onChange={(e) =>
-                    setSimulacao({ ...simulacao, peso: e.target.value })
-                  }
-                  required
-                />
-                <input
-                  className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm text-stone-700"
-                  type="number"
-                  step="0.01"
-                  placeholder="Valor da mercadoria"
-                  value={simulacao.valorMercadoria}
-                  onChange={(e) =>
-                    setSimulacao({
-                      ...simulacao,
-                      valorMercadoria: e.target.value,
-                    })
-                  }
-                  required
-                />
-                <button className="rounded-lg bg-red-700 px-3 py-2 font-medium text-white transition hover:bg-red-800">Calcular</button>
+            <section className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs">
+              <h2 className="text-lg font-semibold text-stone-900">Simulação de frete</h2>
+              <form onSubmit={simularFrete} className="mt-4 grid gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <input
+                    className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
+                    placeholder="CEP de origem (00000-000)"
+                    value={simulacao.cepOrigem}
+                    onChange={(e) =>
+                      setSimulacao({ ...simulacao, cepOrigem: e.target.value })
+                    }
+                    required
+                  />
+                  <input
+                    className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
+                    placeholder="CEP de destino (00000-000)"
+                    value={simulacao.cepDestino}
+                    onChange={(e) =>
+                      setSimulacao({ ...simulacao, cepDestino: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <input
+                    className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
+                    type="number"
+                    step="0.01"
+                    placeholder="Peso (kg)"
+                    value={simulacao.peso}
+                    onChange={(e) =>
+                      setSimulacao({ ...simulacao, peso: e.target.value })
+                    }
+                    required
+                  />
+                  <input
+                    className="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 transition focus:border-red-700 focus:bg-white focus:outline-hidden"
+                    type="number"
+                    step="0.01"
+                    placeholder="Valor da mercadoria"
+                    value={simulacao.valorMercadoria}
+                    onChange={(e) =>
+                      setSimulacao({
+                        ...simulacao,
+                        valorMercadoria: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <button 
+                  disabled={carregandoSimulacao}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-red-800 disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {carregandoSimulacao ? (
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                      Aguardando...
+                    </>
+                  ) : (
+                    "Calcular frete"
+                  )}
+                </button>
               </form>
-              <div className="mt-6 space-y-2">
+              <div className="mt-6 space-y-3">
                 {distanciaKm != null ? (
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-600">
+                  <div className="rounded-xl border border-stone-200/60 bg-stone-50/50 p-3.5 text-sm text-stone-600">
                     Distância estimada: <span className="font-semibold text-stone-800">{formatarNumero(distanciaKm)} km</span>
                   </div>
                 ) : null}
-                {resultados.length > 0 ? (
+                {carregandoSimulacao ? (
+                  <div className="flex flex-col items-center justify-center rounded-xl border border-stone-200/60 bg-stone-50/50 p-8 text-center">
+                    <span className="h-6 w-6 animate-spin rounded-full border-2 border-red-700 border-t-transparent" />
+                    <p className="mt-3 text-sm font-medium text-stone-600">Calculando opções de frete e distâncias...</p>
+                    <p className="text-xs text-stone-400 mt-1">Por favor, aguarde alguns instantes.</p>
+                  </div>
+                ) : resultados.length > 0 ? (
                   resultados.map((resultado) => (
                     <div
                       key={resultado.transportadora.id}
-                      className="rounded-xl border border-stone-200 bg-stone-50 p-3"
+                      className="rounded-xl border border-stone-200/60 bg-stone-50/50 p-4 transition hover:bg-stone-50"
                     >
                       <div className="flex items-center justify-between">
-                        <strong>{resultado.transportadora.nome}</strong>
-                        <span className="font-semibold text-red-700">
+                        <strong className="text-sm font-semibold text-stone-800">{resultado.transportadora.nome}</strong>
+                        <span className="font-bold text-red-700 text-base">
                           {formatarMoeda(resultado.valorFrete)}
                         </span>
                       </div>
-                      <p className="text-sm text-stone-500">
-                        Prazo estimado: {resultado.prazoDias} dia(s)
-                      </p>
-                      <p className="mt-1 text-xs text-stone-500">
-                        Valor calculado com base na regra e na distância estimada.
+                      <p className="text-xs text-stone-500 mt-1">
+                        Prazo estimado: <span className="font-medium text-stone-700">{resultado.prazoDias} dia(s)</span>
                       </p>
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm">
-                    Ainda não há resultados. Faça uma simulação para visualizar
-                    o ranking por menor valor.
+                  <p className="text-xs text-stone-400 italic">
+                    Ainda não há resultados. Faça uma simulação para visualizar o ranking por menor valor.
                   </p>
                 )}
               </div>
             </section>
 
-            <section className="rounded-2xl border border-gray-200 p-6 text-black">
-              <h2 className="text-xl font-semibold">Histórico</h2>
-              <div className="mt-4 space-y-2 overflow-auto max-h-100">
+            <section className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs">
+              <h2 className="text-lg font-semibold text-stone-900">Histórico de simulações</h2>
+              <div className="mt-4 space-y-3 overflow-auto max-h-[420px] pr-1">
                 {historico.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-gray-300 p-3"
+                    className="rounded-xl border border-stone-200/60 bg-stone-50/50 p-4"
                   >
-                    <div className="flex items-center justify-between text-sm">
-                      <strong>{item.cepDestino}</strong>
-                      <span className="text-stone-500">
-                        {new Date(item.createdAt).toLocaleString("pt-BR")}
-                      </span>
+                    <div className="flex items-center justify-between text-xs font-medium text-stone-500">
+                      <span>Destino: <strong className="text-stone-700">{item.cepDestino}</strong></span>
+                      <span>{new Date(item.createdAt).toLocaleString("pt-BR")}</span>
                     </div>
-                    <p className="mt-1 text-sm text-stone-500">
-                      Peso: {formatarNumero(item.peso)} kg · Valor: {formatarMoeda(item.valorMercadoria)}
+                    <p className="mt-1.5 text-xs text-stone-500">
+                      Peso: <span className="text-stone-700">{formatarNumero(item.peso)} kg</span> · Valor: <span className="text-stone-700">{formatarMoeda(item.valorMercadoria)}</span>
                     </p>
-                    <div className="mt-2 space-y-1">
+                    <div className="mt-3 space-y-1.5 border-t border-stone-200/60 pt-2.5">
                       {item.resultados.map((resultado) => (
                         <div
                           key={resultado.id}
-                          className="flex items-center justify-between text-sm"
+                          className="flex items-center justify-between text-xs"
                         >
-                          <span>{resultado.transportadora.nome}</span>
-                          <span className="font-medium text-red-700">
-                            {formatarMoeda(resultado.valorFrete)} · {resultado.prazoDias} dia(s)
+                          <span className="text-stone-600 font-medium">{resultado.transportadora.nome}</span>
+                          <span className="font-semibold text-red-700">
+                            {formatarMoeda(resultado.valorFrete)} · {resultado.prazoDias}d
                           </span>
                         </div>
                       ))}
